@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Teacher vs. Students — EDP Review Wheel</title>
+<style>
+  :root{
+    --board:#0a1f3d;
+    --cyan:#0091C2;
+    --cyan-dark:#00719a;
+    --red:#C8102E;
+    --red-dark:#9c0c23;
+    --gold:#FFD24C;
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:radial-gradient(circle at 50% 0%, #123259 0%, var(--board) 60%);
+    font-family:'Trebuchet MS', 'Segoe UI', sans-serif;
+    color:var(--white);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:22px 16px 50px;
+  }
+  h1{
+    text-align:center;
+    font-size:2rem;
+    margin:0 0 4px;
+    text-shadow:0 3px 0 rgba(0,0,0,0.35);
+  }
+  h1 span.cyan{color:#5fd0ff;}
+  h1 span.red{color:#ff6b7c;}
+  .subtitle{
+    color:#bcd6ee;
+    margin-bottom:18px;
+    font-size:1rem;
+    text-align:center;
+  }
+
+  .scoreboard{
+    display:flex;
+    gap:24px;
+    margin-bottom:26px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .team{
+    border-radius:10px;
+    padding:12px 26px;
+    min-width:170px;
+    text-align:center;
+    box-shadow:0 4px 0 rgba(0,0,0,0.3);
+  }
+  .team.teacher{ background:linear-gradient(160deg, var(--red) 0%, var(--red-dark) 100%); }
+  .team.students{ background:linear-gradient(160deg, var(--cyan) 0%, var(--cyan-dark) 100%); }
+  .team h3{margin:0 0 6px; font-size:1rem; letter-spacing:0.5px;}
+  .team .score{font-size:2rem; font-weight:bold; color:var(--gold);}
+  .team-buttons{display:flex; gap:6px; justify-content:center; margin-top:8px;}
+  .team-buttons button{
+    border:none;
+    border-radius:6px;
+    padding:5px 11px;
+    font-weight:bold;
+    cursor:pointer;
+    font-size:0.9rem;
+  }
+  .plus{background:#2e9e4f; color:white;}
+  .minus{background:#444; color:white;}
+
+  .wheel-area{
+    position:relative;
+    width:min(90vw, 460px);
+    height:min(90vw, 460px);
+    margin-bottom:22px;
+  }
+  .pointer{
+    position:absolute;
+    top:-6px;
+    left:50%;
+    transform:translateX(-50%);
+    width:0; height:0;
+    border-left:20px solid transparent;
+    border-right:20px solid transparent;
+    border-top:34px solid var(--gold);
+    z-index:5;
+    filter:drop-shadow(0 3px 2px rgba(0,0,0,0.5));
+  }
+  .wheel{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    position:relative;
+    border:8px solid var(--gold);
+    box-shadow:0 8px 30px rgba(0,0,0,0.5);
+    transition: transform 3.2s cubic-bezier(0.17, 0.67, 0.16, 0.99);
+    background:conic-gradient(
+      var(--cyan) 0deg 72deg,
+      var(--red) 72deg 144deg,
+      var(--cyan) 144deg 216deg,
+      var(--red) 216deg 288deg,
+      var(--cyan) 288deg 360deg
+    );
+  }
+  .seg-label{
+    position:absolute;
+    top:50%; left:50%;
+    width:44%;
+    text-align:center;
+    font-weight:bold;
+    font-size:0.95rem;
+    color:white;
+    text-shadow:0 2px 3px rgba(0,0,0,0.5);
+    transform-origin:left center;
+  }
+  .hub{
+    position:absolute;
+    top:50%; left:50%;
+    width:60px; height:60px;
+    background:var(--gold);
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    box-shadow:0 3px 8px rgba(0,0,0,0.4);
+    z-index:4;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+    color:#3a2a00;
+    font-size:0.8rem;
+    text-align:center;
+  }
+
+  .spin-btn{
+    background:var(--red);
+    color:white;
+    border:none;
+    border-radius:10px;
+    padding:14px 34px;
+    font-size:1.15rem;
+    font-weight:bold;
+    cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,0.35);
+    margin-bottom:10px;
+  }
+  .spin-btn:disabled{ opacity:0.5; cursor:default; }
+  .spin-btn:hover:not(:disabled){ filter:brightness(1.1); }
+
+  .reset-game{
+    background:#444;
+    color:white;
+    border:none;
+    border-radius:8px;
+    padding:9px 18px;
+    font-weight:bold;
+    font-size:0.9rem;
+    cursor:pointer;
+    margin-top:6px;
+  }
+
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(4,12,26,0.92);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    z-index:10;
+  }
+  .overlay.show{display:flex;}
+  .clue-card{
+    background:linear-gradient(160deg, var(--cyan) 0%, var(--cyan-dark) 100%);
+    border-radius:16px;
+    max-width:760px;
+    width:100%;
+    padding:44px 40px;
+    text-align:center;
+    box-shadow:0 10px 40px rgba(0,0,0,0.5);
+  }
+  .clue-cat{
+    color:var(--gold);
+    font-size:1rem;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    margin-bottom:14px;
+    font-weight:bold;
+  }
+  .clue-text{
+    font-size:1.5rem;
+    line-height:1.4;
+    margin-bottom:26px;
+    min-height:80px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .answer-text{
+    font-size:1.3rem;
+    color:var(--gold);
+    font-weight:bold;
+    margin-bottom:26px;
+    display:none;
+  }
+  .answer-text.show{display:block;}
+  .clue-buttons{display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+  .clue-buttons button{
+    border:none;
+    border-radius:8px;
+    padding:12px 22px;
+    font-size:1rem;
+    font-weight:bold;
+    cursor:pointer;
+  }
+  .reveal-btn{background:var(--red); color:white;}
+  .close-btn{background:var(--gold); color:#3a2a00;}
+
+  .footer-note{
+    margin-top:8px;
+    color:#89a9c9;
+    font-size:0.85rem;
+    text-align:center;
+    max-width:520px;
+  }
+</style>
+</head>
+<body>
+
+<h1><span class="cyan">Teacher</span> vs. <span class="red">Students</span> — EDP Review</h1>
+<p class="subtitle">Beginner Robotics &middot; Chisholm Longhorns &middot; Mrs. Castle</p>
+
+<div class="scoreboard">
+  <div class="team teacher">
+    <h3>Mrs. Castle</h3>
+    <div class="score" id="teacherScore">0</div>
+    <div class="team-buttons">
+      <button class="plus" data-team="teacher" data-d="1">+1</button>
+      <button class="minus" data-team="teacher" data-d="-1">-1</button>
+    </div>
+  </div>
+  <div class="team students">
+    <h3>Students</h3>
+    <div class="score" id="studentsScore">0</div>
+    <div class="team-buttons">
+      <button class="plus" data-team="students" data-d="1">+1</button>
+      <button class="minus" data-team="students" data-d="-1">-1</button>
+    </div>
+  </div>
+</div>
+
+<div class="wheel-area">
+  <div class="pointer"></div>
+  <div class="wheel" id="wheel">
+    <div class="seg-label" id="lbl0"></div>
+    <div class="seg-label" id="lbl1"></div>
+    <div class="seg-label" id="lbl2"></div>
+    <div class="seg-label" id="lbl3"></div>
+    <div class="seg-label" id="lbl4"></div>
+  </div>
+  <div class="hub">SPIN</div>
+</div>
+
+<button class="spin-btn" id="spinBtn">Spin the Wheel</button>
+<button class="reset-game" id="resetGameBtn">Reset Scores</button>
+
+<p class="footer-note">Spin to land on a category, then answer the question that pops up. Whoever answers correctly — Mrs. Castle or the Students — gets the point!</p>
+
+<div class="overlay" id="overlay">
+  <div class="clue-card">
+    <div class="clue-cat" id="clueCat"></div>
+    <div class="clue-text" id="clueText"></div>
+    <div class="answer-text" id="answerText"></div>
+    <div class="clue-buttons">
+      <button class="reveal-btn" id="revealBtn">Reveal Answer</button>
+      <button class="close-btn" id="closeBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = [
+  {
+    name: "Vocabulary",
+    questions: [
+      { q: "What is engineering?", a: "Using science, technology, and math to solve real-world problems." },
+      { q: "What is a prototype?", a: "An early version of a design, built to test an idea." },
+      { q: "What does \"iterate\" mean?", a: "To repeat the design cycle in order to improve a solution." },
+      { q: "What is a \"problem,\" in engineering terms?", a: "The need or challenge that must be solved." },
+      { q: "What is \"data,\" in engineering?", a: "Information collected during testing." },
+    ]
+  },
+  {
+    name: "The EDP Cycle",
+    questions: [
+      { q: "What are the five main steps of the Engineering Design Process, in order?", a: "Ask, Imagine, Plan, Create, Improve." },
+      { q: "Which EDP step comes right after Ask?", a: "Imagine." },
+      { q: "Which EDP step comes right before Improve?", a: "Create." },
+      { q: "True or False: The EDP is a straight line you only go through once.", a: "False — it's iterative; engineers may repeat steps." },
+      { q: "Why do engineers use a process instead of just building the first idea that comes to mind?", a: "A process helps avoid wasting time/materials on an untested idea and leads to better solutions." },
+    ]
+  },
+  {
+    name: "Criteria vs. Constraints",
+    questions: [
+      { q: "What is a criterion?", a: "What a solution must accomplish, or how success will be measured." },
+      { q: "What is a constraint?", a: "A limit placed on a design — such as time, size, cost, materials, or rules." },
+      { q: "Is \"the robot must cost less than $15 to build\" a criterion or a constraint?", a: "A constraint." },
+      { q: "Is \"the robot must pick up at least 3 objects\" a criterion or a constraint?", a: "A criterion." },
+      { q: "Why are vague words like \"good\" or \"better\" a problem in an engineering challenge?", a: "Because criteria need to be measurable and testable." },
+    ]
+  },
+  {
+    name: "Imagine & Plan",
+    questions: [
+      { q: "What happens during the Imagine step?", a: "Engineers generate several possible solutions before choosing one." },
+      { q: "Should you pick your favorite idea right away during brainstorming?", a: "No — quantity comes before judgment during brainstorming." },
+      { q: "What should a good, useful plan include?", a: "Labels, dimensions, materials, and attachment methods — enough detail for someone else to understand it." },
+      { q: "What is a \"Partner Check\"?", a: "Giving your plan to someone else to see if they can explain your design without your help." },
+      { q: "Why might the first idea you think of NOT be the best solution?", a: "You haven't compared it to other possible ideas yet." },
+    ]
+  },
+  {
+    name: "Create, Test & Improve",
+    questions: [
+      { q: "What is a prototype built to do?", a: "Test an idea — not to look perfect." },
+      { q: "If your design changes while building, what should you do?", a: "Document what changed and why." },
+      { q: "In the Improve cycle, what should changes be based on?", a: "Evidence and data from testing — not a random guess." },
+      { q: "Why should you change only ONE thing before retesting?", a: "So you can tell what actually caused the new result." },
+      { q: "What is the four-step Improve cycle?", a: "Prediction → Change → Retest → Compare." },
+    ]
+  }
+];
+
+// Track which questions have been used per category to cycle through without repeats
+const usedIndices = CATEGORIES.map(() => []);
+
+function pickQuestion(catIndex) {
+  const cat = CATEGORIES[catIndex];
+  let used = usedIndices[catIndex];
+  if (used.length >= cat.questions.length) used = usedIndices[catIndex] = [];
+  const available = cat.questions.map((_, i) => i).filter(i => !used.includes(i));
+  const pick = available[Math.floor(Math.random() * available.length)];
+  used.push(pick);
+  return cat.questions[pick];
+}
+
+// Position labels around the wheel (5 segments, 72deg each, centered) — kept horizontal for readability
+const wheel = document.getElementById('wheel');
+CATEGORIES.forEach((cat, i) => {
+  const label = document.getElementById('lbl' + i);
+  const angleDeg = i * 72 + 36; // center of segment, clockwise from top (0deg = top)
+  const angleRad = (angleDeg - 90) * (Math.PI / 180); // convert so 0deg math-angle = right, then offset
+  const radiusPct = 33; // distance from center as % of wheel width
+  const x = 50 + radiusPct * Math.cos(angleRad);
+  const y = 50 + radiusPct * Math.sin(angleRad);
+  label.style.left = x + '%';
+  label.style.top = y + '%';
+  label.style.transform = 'translate(-50%, -50%)';
+  label.style.width = '38%';
+  label.textContent = cat.name;
+});
+
+let currentRotation = 0;
+const spinBtn = document.getElementById('spinBtn');
+const overlay = document.getElementById('overlay');
+const clueCat = document.getElementById('clueCat');
+const clueText = document.getElementById('clueText');
+const answerText = document.getElementById('answerText');
+const revealBtn = document.getElementById('revealBtn');
+const closeBtn = document.getElementById('closeBtn');
+
+spinBtn.addEventListener('click', () => {
+  spinBtn.disabled = true;
+  const targetIndex = Math.floor(Math.random() * CATEGORIES.length);
+  const segCenter = targetIndex * 72 + 36;
+  const jitter = (Math.random() * 40) - 20; // +/-20deg within the 72deg segment
+  const targetAngle = ((segCenter + jitter) % 360 + 360) % 360;
+  const extraSpins = 5 + Math.floor(Math.random() * 3); // 5-7 full turns
+  const currentMod = ((currentRotation % 360) + 360) % 360;
+  const delta = ((360 - targetAngle) - currentMod + 360) % 360;
+  currentRotation += extraSpins * 360 + delta;
+  wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+  setTimeout(() => {
+    spinBtn.disabled = false;
+    const question = pickQuestion(targetIndex);
+    clueCat.textContent = CATEGORIES[targetIndex].name;
+    clueText.textContent = question.q;
+    answerText.textContent = question.a;
+    answerText.classList.remove('show');
+    revealBtn.style.display = 'inline-block';
+    overlay.classList.add('show');
+  }, 3300);
+});
+
+revealBtn.addEventListener('click', () => {
+  answerText.classList.add('show');
+  revealBtn.style.display = 'none';
+});
+
+closeBtn.addEventListener('click', () => {
+  overlay.classList.remove('show');
+});
+
+// Scoreboard
+const scores = { teacher: 0, students: 0 };
+const teacherScoreEl = document.getElementById('teacherScore');
+const studentsScoreEl = document.getElementById('studentsScore');
+
+document.querySelectorAll('.team-buttons button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const team = btn.getAttribute('data-team');
+    const d = parseInt(btn.getAttribute('data-d'));
+    scores[team] = Math.max(0, scores[team] + d);
+    teacherScoreEl.textContent = scores.teacher;
+    studentsScoreEl.textContent = scores.students;
+  });
+});
+
+document.getElementById('resetGameBtn').addEventListener('click', () => {
+  scores.teacher = 0;
+  scores.students = 0;
+  teacherScoreEl.textContent = 0;
+  studentsScoreEl.textContent = 0;
+});
+</script>
+</body>
+</html>

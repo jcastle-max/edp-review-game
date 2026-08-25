@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Engineering Design Process — Review Games</title>
+<style>
+  :root{
+    --board:#0a1f3d;
+    --cyan:#0091C2;
+    --cyan-dark:#00719a;
+    --red:#C8102E;
+    --red-dark:#9c0c23;
+    --gold:#FFD24C;
+    --white:#ffffff;
+    --gray:#bcd6ee;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:radial-gradient(circle at 50% 0%, #123259 0%, var(--board) 60%);
+    font-family:'Trebuchet MS', 'Segoe UI', sans-serif;
+    color:var(--white);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:60px 20px;
+  }
+  h1{
+    text-align:center;
+    font-size:2.2rem;
+    margin:0 0 6px;
+    text-shadow:0 3px 0 rgba(0,0,0,0.35);
+  }
+  h1 span.cyan{color:#5fd0ff;}
+  h1 span.red{color:#ff6b7c;}
+  .subtitle{
+    color:var(--gray);
+    margin-bottom:50px;
+    font-size:1.05rem;
+    text-align:center;
+  }
+  .cards{
+    display:flex;
+    gap:32px;
+    flex-wrap:wrap;
+    justify-content:center;
+    max-width:900px;
+  }
+  .card{
+    background:linear-gradient(160deg, var(--cyan) 0%, var(--cyan-dark) 100%);
+    border-radius:16px;
+    padding:36px 30px;
+    width:320px;
+    text-align:center;
+    box-shadow:0 8px 0 rgba(0,0,0,0.3);
+    text-decoration:none;
+    color:white;
+    transition:transform .15s ease, filter .15s ease;
+    border:3px solid var(--gold);
+  }
+  .card.red{ background:linear-gradient(160deg, var(--red) 0%, var(--red-dark) 100%); }
+  .card:hover{ transform:translateY(-4px); filter:brightness(1.08); }
+  .card .icon{ font-size:2.6rem; margin-bottom:12px; }
+  .card h2{ margin:0 0 10px; font-size:1.35rem; }
+  .card p{ margin:0; color:#e8f4fb; font-size:0.95rem; line-height:1.4; }
+  .card .play-btn{
+    display:inline-block;
+    margin-top:18px;
+    background:var(--gold);
+    color:#3a2a00;
+    font-weight:bold;
+    padding:10px 22px;
+    border-radius:8px;
+    font-size:0.95rem;
+  }
+  .footer-note{
+    margin-top:50px;
+    color:#89a9c9;
+    font-size:0.85rem;
+    text-align:center;
+    max-width:500px;
+  }
+</style>
+</head>
+<body>
+
+<h1><span class="cyan">Engineering Design</span> <span class="red">Process</span> — Review Games</h1>
+<p class="subtitle">Beginner Robotics &middot; Chisholm Longhorns &middot; Mrs. Castle</p>
+
+<div class="cards">
+  <a class="card" href="jeopardy.html">
+    <div class="icon">🏆</div>
+    <h2>Jeopardy Review</h2>
+    <p>Five categories, 25 clues covering vocabulary, the EDP cycle, criteria &amp; constraints, imagine &amp; plan, and create/test/improve. Click a tile to reveal a clue, then the answer.</p>
+    <span class="play-btn">Play Jeopardy →</span>
+  </a>
+  <a class="card red" href="wheel.html">
+    <div class="icon">🎡</div>
+    <h2>Teacher vs. Students</h2>
+    <p>Spin the wheel to land on a category and answer a question — Mrs. Castle vs. the Students, first to the most points wins.</p>
+    <span class="play-btn">Play the Wheel →</span>
+  </a>
+</div>
+
+<p class="footer-note">Both games cover the same Days 1–5 content, with different questions and formats — great for classes that share students.</p>
+
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Engineering Design Process — Jeopardy Review</title>
+<style>
+  :root{
+    --board:#0a1f3d;
+    --tile:#0091C2;
+    --tile-dark:#00719a;
+    --red:#C8102E;
+    --gold:#FFD24C;
+    --white:#ffffff;
+    --used:#0d2a4f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:radial-gradient(circle at 50% 0%, #123259 0%, var(--board) 60%);
+    font-family:'Trebuchet MS', 'Segoe UI', sans-serif;
+    color:var(--white);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:22px 16px 40px;
+  }
+  h1{
+    text-align:center;
+    font-size:2.1rem;
+    letter-spacing:1px;
+    margin:0 0 4px;
+    text-shadow:0 3px 0 rgba(0,0,0,0.35);
+  }
+  h1 span.cyan{color:#5fd0ff;}
+  h1 span.red{color:#ff6b7c;}
+  .subtitle{
+    color:#bcd6ee;
+    margin-bottom:18px;
+    font-size:1rem;
+    text-align:center;
+  }
+  .scoreboard{
+    display:flex;
+    gap:18px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .team{
+    background:linear-gradient(160deg, var(--tile) 0%, var(--tile-dark) 100%);
+    border-radius:10px;
+    padding:10px 18px;
+    min-width:150px;
+    text-align:center;
+    box-shadow:0 4px 0 rgba(0,0,0,0.3);
+  }
+  .team h3{margin:0 0 6px; font-size:0.95rem; letter-spacing:0.5px;}
+  .team .score{font-size:1.8rem; font-weight:bold; color:var(--gold);}
+  .team-buttons{display:flex; gap:6px; justify-content:center; margin-top:8px;}
+  .team-buttons button{
+    border:none;
+    border-radius:6px;
+    padding:4px 9px;
+    font-weight:bold;
+    cursor:pointer;
+    font-size:0.85rem;
+  }
+  .plus{background:#2e9e4f; color:white;}
+  .minus{background:var(--red); color:white;}
+  .reset{background:#444; color:white; margin-left:6px;}
+  .reset-board{
+    background:var(--red);
+    color:white;
+    border:none;
+    border-radius:8px;
+    padding:10px 20px;
+    font-weight:bold;
+    font-size:0.95rem;
+    cursor:pointer;
+    margin-top:18px;
+    box-shadow:0 3px 0 rgba(0,0,0,0.3);
+  }
+  .reset-board:hover{ filter:brightness(1.1); }
+
+  .board{
+    display:grid;
+    grid-template-columns:repeat(5, minmax(140px, 1fr));
+    gap:6px;
+    width:100%;
+    max-width:1050px;
+  }
+  .cat{
+    background:var(--red);
+    color:white;
+    font-weight:bold;
+    text-align:center;
+    padding:12px 6px;
+    border-radius:6px;
+    font-size:0.85rem;
+    letter-spacing:0.5px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:58px;
+    text-transform:uppercase;
+    box-shadow:0 3px 0 rgba(0,0,0,0.3);
+  }
+  .tile{
+    background:linear-gradient(160deg, var(--tile) 0%, var(--tile-dark) 100%);
+    color:var(--gold);
+    font-size:1.6rem;
+    font-weight:bold;
+    text-align:center;
+    padding:22px 6px;
+    border-radius:6px;
+    cursor:pointer;
+    border:none;
+    box-shadow:0 4px 0 rgba(0,0,0,0.35);
+    transition:transform .12s ease, filter .12s ease;
+  }
+  .tile:hover{ transform:translateY(-2px); filter:brightness(1.1); }
+  .tile.used{
+    background:var(--used);
+    color:#3a5a80;
+    cursor:default;
+    box-shadow:none;
+  }
+  .tile.used:hover{ transform:none; filter:none; }
+
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(4,12,26,0.92);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    z-index:10;
+  }
+  .overlay.show{display:flex;}
+  .clue-card{
+    background:linear-gradient(160deg, var(--tile) 0%, var(--tile-dark) 100%);
+    border-radius:16px;
+    max-width:780px;
+    width:100%;
+    padding:46px 40px;
+    text-align:center;
+    box-shadow:0 10px 40px rgba(0,0,0,0.5);
+  }
+  .clue-cat{
+    color:var(--gold);
+    font-size:0.95rem;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    margin-bottom:14px;
+    font-weight:bold;
+  }
+  .clue-text{
+    font-size:1.6rem;
+    line-height:1.4;
+    margin-bottom:26px;
+    min-height:90px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .answer-text{
+    font-size:1.4rem;
+    color:var(--gold);
+    font-weight:bold;
+    margin-bottom:26px;
+    display:none;
+  }
+  .answer-text.show{display:block;}
+  .clue-buttons{display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+  .clue-buttons button{
+    border:none;
+    border-radius:8px;
+    padding:12px 22px;
+    font-size:1rem;
+    font-weight:bold;
+    cursor:pointer;
+  }
+  .reveal-btn{background:var(--red); color:white;}
+  .close-btn{background:var(--gold); color:#3a2a00;}
+
+  .footer-note{
+    margin-top:26px;
+    color:#89a9c9;
+    font-size:0.85rem;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<h1><span class="cyan">Engineering Design</span> <span class="red">Process</span> — Jeopardy Review</h1>
+<p class="subtitle">Beginner Robotics &middot; Chisholm Longhorns &middot; Mrs. Castle</p>
+
+<div class="scoreboard" id="scoreboard"></div>
+
+<div class="board" id="board"></div>
+
+<button class="reset-board" id="resetBoardBtn">Reset Board (New Game)</button>
+
+<p class="footer-note">Click a tile to reveal the clue, then click again to reveal the answer.</p>
+
+<div class="overlay" id="overlay">
+  <div class="clue-card">
+    <div class="clue-cat" id="clueCat"></div>
+    <div class="clue-text" id="clueText"></div>
+    <div class="answer-text" id="answerText"></div>
+    <div class="clue-buttons">
+      <button class="reveal-btn" id="revealBtn">Reveal Answer</button>
+      <button class="close-btn" id="closeBtn">Close Tile</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  {
+    name: "Vocabulary Vault",
+    clues: [
+      { value: 100, clue: "Using science, technology, and math to solve real-world problems.", answer: "What is Engineering?" },
+      { value: 200, clue: "An early version of a design, built to test an idea.", answer: "What is a Prototype?" },
+      { value: 300, clue: "Information collected during testing.", answer: "What is Data?" },
+      { value: 400, clue: "To repeat the design cycle in order to improve a solution.", answer: "What is Iterate / Iteration?" },
+      { value: 500, clue: "The need or challenge that must be solved — the reason engineers start designing in the first place.", answer: "What is a Problem?" },
+    ]
+  },
+  {
+    name: "The EDP Cycle",
+    clues: [
+      { value: 100, clue: "This is the first step of the Engineering Design Process, where you figure out the problem, criteria, and constraints.", answer: "What is Ask?" },
+      { value: 200, clue: "During this step, engineers generate several possible solutions before choosing one — quantity comes before judgment.", answer: "What is Imagine?" },
+      { value: 300, clue: "This step involves creating a detailed, labeled representation of the design, including materials, dimensions, and attachment methods.", answer: "What is Plan?" },
+      { value: 400, clue: "The five main EDP steps in order are Ask, Imagine, Plan, ___, and Improve.", answer: "What is Create?" },
+      { value: 500, clue: "The EDP is NOT a straight line — engineers may move backward, repeat tests, and improve more than once. This describes the process as...", answer: "What is iterative?" },
+    ]
+  },
+  {
+    name: "Criteria vs. Constraints",
+    clues: [
+      { value: 100, clue: "This term describes what a solution must accomplish, or how success will be measured.", answer: "What is Criteria?" },
+      { value: 200, clue: "This term describes the limits placed on a design, such as time, size, materials, cost, or rules.", answer: "What are Constraints?" },
+      { value: 300, clue: "Vague words like \"good,\" \"better,\" or \"strong\" are a red flag in a challenge because criteria need to be this.", answer: "What is measurable (testable)?" },
+      { value: 400, clue: "\"The robot must be built within one class period\" is an example of this.", answer: "What is a constraint?" },
+      { value: 500, clue: "\"The robot must pick up at least 3 objects\" is an example of this.", answer: "What is a criterion / criteria?" },
+    ]
+  },
+  {
+    name: "Imagine & Plan",
+    clues: [
+      { value: 100, clue: "During this step, engineers generate several possible solutions before choosing one.", answer: "What is Imagine?" },
+      { value: 200, clue: "True or False: You should choose your favorite idea immediately during brainstorming.", answer: "What is False?" },
+      { value: 300, clue: "A useful plan should include labels, dimensions, materials, and this — so another person could understand it.", answer: "What is attachment methods (enough detail)?" },
+      { value: 400, clue: "During Imagine, unusual ideas are allowed because quantity comes before this.", answer: "What is judgment?" },
+      { value: 500, clue: "Giving your plan to a partner to see if they can explain what you intend to build WITHOUT your help is called this.", answer: "What is a Partner Check (peer review)?" },
+    ]
+  },
+  {
+    name: "Create, Test & Improve",
+    clues: [
+      { value: 100, clue: "A prototype is built to do this — not to look perfect.", answer: "What is test an idea?" },
+      { value: 200, clue: "Before rebuilding, you should identify a possible improvement and do this first.", answer: "What is document it (record it)?" },
+      { value: 300, clue: "The Improve cycle statement \"Evidence showed ___, we will change ___, we predict ___\" makes sure changes are based on this, not a random guess.", answer: "What is evidence (data)?" },
+      { value: 400, clue: "When improving a design, engineers should change this many meaningful things at once so they can tell what caused the new result.", answer: "What is one (ONE thing)?" },
+      { value: 500, clue: "This is the four-step cycle used during Improve: Prediction → Change → Retest → ___.", answer: "What is Compare?" },
+    ]
+  }
+];
+
+const board = document.getElementById('board');
+const overlay = document.getElementById('overlay');
+const clueCat = document.getElementById('clueCat');
+const clueText = document.getElementById('clueText');
+const answerText = document.getElementById('answerText');
+const revealBtn = document.getElementById('revealBtn');
+const closeBtn = document.getElementById('closeBtn');
+let activeTile = null;
+
+// Category headers + value tiles
+const values = [100, 200, 300, 400, 500];
+
+function buildBoard() {
+  board.innerHTML = '';
+  DATA.forEach(cat => {
+    const div = document.createElement('div');
+    div.className = 'cat';
+    div.textContent = cat.name;
+    board.appendChild(div);
+  });
+
+  values.forEach((val, rowIdx) => {
+    DATA.forEach((cat) => {
+      const clueObj = cat.clues[rowIdx];
+      const btn = document.createElement('button');
+      btn.className = 'tile';
+      btn.textContent = '$' + val;
+      btn.addEventListener('click', () => openClue(btn, cat.name, clueObj));
+      board.appendChild(btn);
+    });
+  });
+}
+
+buildBoard();
+
+document.getElementById('resetBoardBtn').addEventListener('click', () => {
+  overlay.classList.remove('show');
+  activeTile = null;
+  buildBoard();
+});
+
+function openClue(tileEl, catName, clueObj) {
+  if (tileEl.classList.contains('used')) return;
+  activeTile = tileEl;
+  clueCat.textContent = catName + ' — $' + clueObj.value;
+  clueText.textContent = clueObj.clue;
+  answerText.textContent = clueObj.answer;
+  answerText.classList.remove('show');
+  revealBtn.style.display = 'inline-block';
+  overlay.classList.add('show');
+}
+
+revealBtn.addEventListener('click', () => {
+  answerText.classList.add('show');
+  revealBtn.style.display = 'none';
+});
+
+closeBtn.addEventListener('click', () => {
+  overlay.classList.remove('show');
+  if (activeTile) {
+    activeTile.classList.add('used');
+    activeTile.textContent = '';
+    activeTile = null;
+  }
+});
+
+// Scoreboard
+const scoreboard = document.getElementById('scoreboard');
+const teamNames = ['Team 1', 'Team 2', 'Team 3', 'Team 4'];
+const scores = teamNames.map(() => 0);
+
+function renderScoreboard() {
+  scoreboard.innerHTML = '';
+  teamNames.forEach((name, i) => {
+    const div = document.createElement('div');
+    div.className = 'team';
+    div.innerHTML = `
+      <h3>${name}</h3>
+      <div class="score">${scores[i]}</div>
+      <div class="team-buttons">
+        <button class="plus" data-i="${i}" data-d="100">+100</button>
+        <button class="minus" data-i="${i}" data-d="-100">-100</button>
+      </div>
+    `;
+    scoreboard.appendChild(div);
+  });
+  const resetDiv = document.createElement('div');
+  resetDiv.style.display = 'flex';
+  resetDiv.style.alignItems = 'center';
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'reset';
+  resetBtn.textContent = 'Reset Scores';
+  resetBtn.addEventListener('click', () => {
+    for (let i = 0; i < scores.length; i++) scores[i] = 0;
+    renderScoreboard();
+  });
+  resetDiv.appendChild(resetBtn);
+  scoreboard.appendChild(resetDiv);
+
+  scoreboard.querySelectorAll('.plus, .minus').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const i = parseInt(e.target.getAttribute('data-i'));
+      const d = parseInt(e.target.getAttribute('data-d'));
+      scores[i] += d;
+      renderScoreboard();
+    });
+  });
+}
+renderScoreboard();
+</script>
+</body>
+</html>
